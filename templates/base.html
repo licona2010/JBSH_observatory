@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}전북과학고등학교 천문대{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css?v=0.2.5">
+<script>if(!/(^|; )li=1/.test(document.cookie))document.documentElement.classList.add("guest");</script>
+</head>
+<body class="{% block body_class %}inner{% endblock %}">
+<header>
+  <div class="pills">
+    <a class="pill dark only-member" href="/remote">★ 원격 관측 신청</a>
+    <a class="pill" href="/">전북과학고 천문대</a>
+    <a class="pill only-guest" href="/login">로그인</a>
+    <a class="pill only-member" href="/account">내 계정</a>
+  </div>
+  <nav class="only-member">
+    <a href="/about">소개</a>
+    <a href="/history">연혁</a>
+    <a href="/equipment">장비</a>
+    <a href="/info">관측 정보</a>
+    <a href="/usage">사용 방법</a>
+    <a href="/remote">원격 관측 신청</a>
+    <a href="/board">게시판</a>
+  </nav>
+</header>
+{% block content %}{% endblock %}
+<footer><span class="name">전북과학고등학교 천문대</span><span class="ver">v0.2.5</span></footer>
+</body>
+</html>

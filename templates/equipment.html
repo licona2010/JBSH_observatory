@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block body_class %}inner p-equipment{% endblock %}
+{% block title %}장비 · 전북과학고등학교 천문대{% endblock %}
+{% block content %}
+<main class="page">
+  <h1>장비</h1>
+  {% for g in groups %}
+  <section class="eq-group">
+    <h2>{{ g.title }}</h2>
+    <ul class="eq-list">
+      {% for e in g.items %}
+      <li><a href="/equipment/{{ e.id }}">{{ e.name }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</main>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block body_class %}inner p-remote{% endblock %}
+{% block title %}원격 관측 신청 · 전북과학고등학교 천문대{% endblock %}
+{% block content %}
+<main class="page">
+  <h1>원격 관측 신청</h1>
+  {% if sent %}
+  <div class="box ok">신청이 접수되었어요. 감사합니다.</div>
+  {% else %}
+  <form method="post" action="/remote">
+    <label>이름<input name="name" required></label>
+    <label>학번<input name="student_id" required></label>
+    <label>관측 대상<input name="target" placeholder="예: 목성, M31" required></label>
+    <label>희망 날짜<input name="date" type="date" required></label>
+    <label>요청 사항<textarea name="memo" rows="4"></textarea></label>
+    <button type="submit">신청하기</button>
+  </form>
+  {% endif %}
+</main>
+{% endblock %}

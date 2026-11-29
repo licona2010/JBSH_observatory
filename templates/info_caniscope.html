@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block body_class %}inner p-info{% endblock %}
+{% block title %}CanIScope · 전북과학고등학교 천문대{% endblock %}
+{% block content %}
+<main class="page">
+  <a class="back" href="/info">← 관측 정보</a>
+  <h1 class="eq-title">CanIScope</h1>
+  <p>천체와 시각을 입력하면 천문대 망원경으로 관측할 수 있는지 알려드려요.</p>
+
+  <form id="cis-form" class="cis-card">
+    <div class="cis-seg">
+      <label><input type="radio" name="cis-mode-r" value="name" checked><span>이름으로</span></label>
+      <label><input type="radio" name="cis-mode-r" value="coord"><span>좌표로</span></label>
+    </div>
+    <select id="cis-mode" hidden><option value="name"></option><option value="coord"></option></select>
+
+    <div id="cis-name-row" class="cis-field">
+      <label for="cis-q">천체</label>
+      <input id="cis-q" list="cis-names" placeholder="목성, 달, 오리온자리 알파성, M31, 태양" autocomplete="off">
+      <datalist id="cis-names"></datalist>
+    </div>
+    <div id="cis-coord-row" hidden>
+      <div class="cis-field">
+        <label>적경 (RA)</label>
+        <div class="cis-sex">
+          <input id="cis-ra-h" type="number" min="0" max="23" step="1" placeholder="00" inputmode="numeric"><span>h</span>
+          <input id="cis-ra-m" type="number" min="0" max="59" step="1" placeholder="00" inputmode="numeric"><span>m</span>
+          <input id="cis-ra-s" type="number" min="0" max="59.999" step="any" placeholder="00" inputmode="decimal"><span>s</span>
+        </div>
+      </div>
+      <div class="cis-field">
+        <label>적위 (Dec)</label>
+        <div class="cis-sex">
+          <select id="cis-dec-sign"><option value="1">+</option><option value="-1">−</option></select>
+          <input id="cis-dec-d" type="number" min="0" max="90" step="1" placeholder="00" inputmode="numeric"><span>°</span>
+          <input id="cis-dec-m" type="number" min="0" max="59" step="1" placeholder="00" inputmode="numeric"><span>'</span>
+          <input id="cis-dec-s" type="number" min="0" max="59.999" step="any" placeholder="00" inputmode="decimal"><span>"</span>
+        </div>
+      </div>
+      <div class="cis-field cis-maghalf"><label for="cis-mag">등급</label><input id="cis-mag" type="number" step="any" placeholder="3.4"></div>
+    </div>
+
+    <div class="cis-grid1">
+      <div class="cis-field">
+        <label for="cis-time">관측 시각 (한국 시간)</label>
+        <div class="cis-time-row">
+          <input id="cis-time" type="datetime-local">
+          <button type="button" id="cis-now" class="cis-ghost">지금</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="cis-risers" class="cis-grid2"></div>
+
+    <button type="submit" class="cis-go">확인하기</button>
+  </form>
+
+  <div id="cis-out"></div>
+</main>
+<script src="/static/caniscope-catalog.js?v=0.1.6"></script>
+<script src="/static/caniscope-planets.js?v=0.1.6"></script>
+<script src="/static/caniscope.js?v=0.1.6"></script>
+{% endblock %}
