@@ -340,6 +340,49 @@ async fn usage_sliding() -> Html<String> { page(UsageSliding) }
 async fn usage_round() -> Html<String> { page(UsageRound) }
 async fn info() -> Html<String> { page(Info) }
 async fn info_caniscope() -> Html<String> { page(InfoCanIScope) }
+const ETC_GROUPS: [&str; 3] = ["천문과 직접적으로 관련있음", "천문과 간접적으로 관련있음", "천문과 관련없음"];
+pub struct Etc { pub n: usize, pub name: &'static str, pub desc: &'static str, pub g: usize }
+const ETC: &[Etc] = &[
+    Etc { n: 1, name: "Vixen SD115S", desc: "이동식 굴절망원경, 2대 있음. 1대는 대물렌즈가 파손됐고(1994년 취득), 1대는 온전함(2007년 취득). 보관함에 보관 중.", g: 0 },
+    Etc { n: 2, name: "Lunt 60mm Doppler True", desc: "이동식 태양망원경. 함께 있는 접안렌즈는 PENTAX 30mm.", g: 0 },
+    Etc { n: 3, name: "ArcTracker 구동 컨트롤러", desc: "이동식 망원경용 추적 구동 컨트롤러. 천체사진 촬영용.", g: 0 },
+    Etc { n: 4, name: "Vixen SPHINX GP102M-SM", desc: "반사망원경용 적도의 가대 (+ 삼각대).", g: 0 },
+    Etc { n: 5, name: "PlaneWave USB", desc: "PlaneWave 제품 설명서와 구동 프로그램(.exe)이 들어 있음. 일부는 36기가 따로 보관 중.", g: 0 },
+    Etc { n: 6, name: "SMC PENTAX XW-7", desc: "초점거리 7mm 접안렌즈.", g: 0 },
+    Etc { n: 7, name: "Vixen VC200L", desc: "VISAC식 반사굴절망원경. 과거 자주 쓰던 이동식 망원경으로, 현재 보관 중.", g: 0 },
+    Etc { n: 8, name: "Starlight Feather Touch Focuser", desc: "Vixen VC200L용 수동 포커서.", g: 0 },
+    Etc { n: 9, name: "HOYA HMC UV(C) 82mm 필터", desc: "과거에 사용하던 UV 필터.", g: 0 },
+    Etc { n: 10, name: "49mm 크로스 필터", desc: "밝은 점광원이 십자 모양으로 뻗어 보이게 하는 촬영용 필터.", g: 0 },
+    Etc { n: 11, name: "과거 망원경 필터", desc: "20~30년 전 별벗이 쓰던 필터. 사용법과 맞는 망원경은 알 수 없음. 이동식 망원경용 문필터나 태양필터로 추측.", g: 0 },
+    Etc { n: 12, name: "Starlight Xpress MX5-C", desc: "오래전에 사용하던 12bit CCD.", g: 0 },
+    Etc { n: 13, name: "건전지", desc: "AAA 망간, AAA 알카라인, AA 알카라인 배터리 다수.", g: 1 },
+    Etc { n: 14, name: "핫팩", desc: "천문부의 겨울 필수품. 36기 심지수 님이 사비로 구입.", g: 1 },
+    Etc { n: 15, name: "과거 CD", desc: "컴퓨터·망원경 컨트롤러 관련 자료가 든 CD.", g: 1 },
+    Etc { n: 16, name: "Petzl e+LITE", desc: "헤드라이트.", g: 2 },
+    Etc { n: 17, name: "SATO SK-8700 Ⅱ", desc: "비접촉 적외선 온도계. 원래 물리부 소유.", g: 2 },
+    Etc { n: 18, name: "SMART SENSOR AR300+", desc: "비접촉 적외선 온도계 (NO. 01869821). 원래 물리부 소유.", g: 2 },
+];
+
+#[derive(Template)]
+#[template(path = "etc.html")]
+struct EtcList { groups: Vec<(&'static str, Vec<&'static Etc>)> }
+
+#[derive(Template)]
+#[template(path = "etc_detail.html")]
+struct EtcDetail { e: &'static Etc, group: &'static str, prev: Option<&'static Etc>, next: Option<&'static Etc> }
+
+async fn etc_list() -> Html<String> {
+    let groups = ETC_GROUPS.iter().enumerate()
+        .map(|(i, t)| (*t, ETC.iter().filter(|e| e.g == i).collect())).collect();
+    page(EtcList { groups })
+}
+async fn etc_detail(Path(n): Path<usize>) -> Result<Html<String>, StatusCode> {
+    let Some(i) = ETC.iter().position(|e| e.n == n) else { return Err(StatusCode::NOT_FOUND) };
+    let e = &ETC[i];
+    let prev = if i > 0 { ETC.get(i - 1) } else { None };
+    Ok(page(EtcDetail { e, group: ETC_GROUPS[e.g], prev, next: ETC.get(i + 1) }))
+}
+
 async fn equipment() -> Html<String> { page(EquipmentList { groups: GROUPS }) }
 async fn equipment_detail(Path(id): Path<String>) -> Result<Html<String>, StatusCode> {
     match find_equipment(&id) {
@@ -709,6 +752,8 @@ async fn main() {
         .route("/usage/sliding", get(usage_sliding))
         .route("/usage/round", get(usage_round))
         .route("/equipment", get(equipment))
+        .route("/equipment/etc", get(etc_list))
+        .route("/equipment/etc/:n", get(etc_detail))
         .route("/equipment/:id", get(equipment_detail))
         .route("/info", get(info))
         .route("/info/caniscope", get(info_caniscope))
@@ -733,17 +778,11 @@ async fn main() {
         .nest_service("/static", ServeDir::new("static"))
         .layer(axum::middleware::from_fn(gate));
 
-       // Render가 제공하는 PORT 환경변수 사용
-    let port = std::env::var("PORT")
-        .unwrap_or_else(|_| "3000".to_string());
-
-    let addr = format!("0.0.0.0:{}", port);
-
-    let listener = tokio::net::TcpListener::bind(&addr)
-        .await
-        .expect("서버 포트 바인딩 실패");
-
+    // 기본값 0.0.0.0:3000 → 같은 네트워크의 다른 컴퓨터도 접속 가능
+    // 내 컴퓨터만 쓰려면 환경변수 BIND=127.0.0.1:3000
+    let addr = std::env::var("BIND").unwrap_or_else(|_| "0.0.0.0:3000".to_string());
+    let listener = tokio::net::TcpListener::bind(&addr).await.unwrap();
     println!("서버 실행 중: {addr}");
-
+    println!("내 컴퓨터: http://127.0.0.1:3000");
     axum::serve(listener, app).await.unwrap();
 }

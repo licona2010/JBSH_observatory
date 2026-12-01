@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block body_class %}inner p-equipment{% endblock %}
+{% block title %}{{ e.name }} · 전북과학고등학교 천문대{% endblock %}
+{% block content %}
+<main class="page">
+  <a class="back" href="/equipment/etc">← 기타 장비</a>
+  <h1 class="eq-title">{{ e.name }}</h1>
+  <span class="kind">{{ group }}</span>
+  <div class="photos one"><figure><img src="/static/img/etc/e{% if e.n < 10 %}0{% endif %}{{ e.n }}.jpg" alt="{{ e.name }}"></figure></div>
+  <h2>설명</h2>
+  <p class="etc-desc">{{ e.desc }}</p>
+  <nav class="etc-pn">
+    {% match prev %}{% when Some with (p) %}<a href="/equipment/etc/{{ p.n }}">← {{ p.name }}</a>{% when None %}<span></span>{% endmatch %}
+    {% match next %}{% when Some with (q) %}<a href="/equipment/etc/{{ q.n }}">{{ q.name }} →</a>{% when None %}<span></span>{% endmatch %}
+  </nav>
+</main>
+{% endblock %}
