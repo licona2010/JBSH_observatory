@@ -409,3 +409,15 @@ img{max-width:100%;height:auto}
   .hero{left:6vw;right:6vw;bottom:9svh}
   .hero h1{font-size:13vw;line-height:1.1}
 }
+
+/* ===== 1.0.1: 모바일 — 내 계정·원격 관측 신청은 햄버거 맨 위 ===== */
+.m-only{display:none}
+@media(max-width:760px){
+  header .pill.pc-only{display:none}
+  header .pills{flex:0 1 auto}
+  header .pill-home{flex:0 0 auto;width:112px}
+  header .pill.only-guest{flex:0 0 auto;width:88px}
+  header nav a.m-only{display:block}
+  header nav a.m-top{font-weight:600}
+  header nav a.m-top + a:not(.m-top){border-top:1px solid #000}
+}

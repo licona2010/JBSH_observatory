@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block title %}전북과학고등학교 천문대{% endblock %}</title>
-<link rel="stylesheet" href="/static/style.css?v=0.4.3">
+<link rel="stylesheet" href="/static/style.css?v=1.0.1">
 <script>if(!/(^|; )li=1/.test(document.cookie))document.documentElement.classList.add("guest");</script>
 </head>
 <body class="{% block body_class %}inner{% endblock %}">
@@ -12,11 +12,13 @@
   <div class="pills">
     <a class="pill dark pill-home" href="/">전북과학고<br class="m-br"> 천문대</a>
     <a class="pill only-guest" href="/login">로그인</a>
-    <a class="pill only-member" href="/account">내 계정</a>
-    <a class="pill only-member" href="/remote">원격 관측 신청</a>
+    <a class="pill only-member pc-only" href="/account">내 계정</a>
+    <a class="pill only-member pc-only" href="/remote">원격 관측 신청</a>
   </div>
   <button class="hamb only-member" type="button" aria-label="메뉴" aria-expanded="false" onclick="var o=document.body.classList.toggle('nav-open');this.setAttribute('aria-expanded',o)"><span></span><span></span><span></span></button>
   <nav class="only-member">
+    <a class="m-only m-top" href="/account">내 계정</a>
+    <a class="m-only m-top" href="/remote">원격 관측 신청</a>
     <a href="/about">소개</a>
     <a href="/history">연혁</a>
     <a href="/equipment">장비</a>
@@ -26,6 +28,6 @@
   </nav>
 </header>
 {% block content %}{% endblock %}
-<footer><span class="name">전북과학고등학교 천문대</span><span class="ver">v0.4.3</span></footer>
+<footer><span class="name">전북과학고등학교 천문대</span><span class="ver">v1.0.1</span></footer>
 </body>
 </html>
