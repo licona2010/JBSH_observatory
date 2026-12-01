@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block body_class %}inner p-news{% endblock %}
+{% block title %}{{ p.title }} · 게시판{% endblock %}
+{% block content %}
+<main class="page bd-page">
+  {% if !msg.is_empty() %}<p class="auth-msg err">{{ msg }}</p>{% endif %}
+  <article class="bd-article">
+    <header class="bd-ah">
+      <div class="bd-crumb"><a href="/board">게시판</a>{% if p.is_notice() %} › 공지{% endif %}</div>
+      <h1>{% if p.is_notice() %}<em class="tag">📌 공지</em> {% endif %}{{ p.title }}</h1>
+      <div class="bd-meta">
+        <span class="who">{{ p.author_name }}{% if p.admin %} <em class="tag admin-mark">관리자</em>{% endif %}</span>
+        <span>{{ p.when() }}</span>
+        <span>조회 {{ p.views }}</span>
+        <span>댓글 {{ p.ncomments }}</span>
+      </div>
+    </header>
+    <div class="bd-body">{{ p.body }}</div>
+
+
+    <div class="bd-actions">
+      <a class="bd-btn" href="/board">목록</a>
+      {% if can_edit %}<a class="bd-btn" href="/board/{{ p.id }}/edit">수정</a>{% endif %}
+      {% if can_del %}
+      <form method="post" action="/board/{{ p.id }}/delete" onsubmit="return confirm('이 글을 삭제할까요?')"><button type="submit" class="bd-btn danger">삭제</button></form>
+      {% endif %}
+      <a class="bd-btn dark push" href="/board/write">✎ 글쓰기</a>
+    </div>
+  </article>
+
+  <section id="comments" class="bd-comments">
+    <h2>댓글 <b>{{ comments.len() }}</b></h2>
+    {% for c in comments %}
+    <div class="bd-cm{% if c.author == p.author %} op{% endif %}">
+      <div class="bd-cm-h">
+        <span class="who">{{ c.author_name }}</span>{% if c.author == p.author %}<em class="tag">작성자</em>{% endif %}
+        <span class="t">{{ c.when() }}</span>
+        {% if is_admin || c.author == me_id %}
+        <form method="post" action="/comment/{{ c.id }}/delete" onsubmit="return confirm('댓글을 삭제할까요?')"><button type="submit" class="x">삭제</button></form>
+        {% endif %}
+      </div>
+      <p>{{ c.body }}</p>
+    </div>
+    {% endfor %}
+    <form class="bd-cform" method="post" action="/board/{{ p.id }}/comment">
+      <textarea name="body" required rows="3" maxlength="1000" placeholder="댓글을 입력하세요"></textarea>
+      <button type="submit" class="bd-btn dark">등록</button>
+    </form>
+  </section>
+
+  <div class="bd-nbr">
+    {% match next %}{% when Some with (n) %}<a href="/board/{{ n.id }}"><span>다음 글</span>{{ n.title }}</a>{% when None %}{% endmatch %}
+    {% match prev %}{% when Some with (n) %}<a href="/board/{{ n.id }}"><span>이전 글</span>{{ n.title }}</a>{% when None %}{% endmatch %}
+  </div>
+</main>
+{% endblock %}

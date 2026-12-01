@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block body_class %}inner p-equipment{% endblock %}
+{% block title %}{{ e.name }} · 전북과학고등학교 천문대{% endblock %}
+{% block content %}
+<main class="page">
+  <a class="back" href="/equipment">← 장비 목록</a>
+  <h1 class="eq-title">{{ e.name }}</h1>
+  <span class="kind">{{ e.kind }}</span>
+
+  {% if e.photos.is_empty() %}
+  <figure class="photo"><div class="photo-ph">{{ e.name }} 사진이 들어갈 자리</div></figure>
+  {% else %}
+  <div class="photos{% if e.photos.len() == 1 %} one{% endif %}">
+    {% for p in e.photos %}<figure><img src="{{ p }}" alt="{{ e.name }}"></figure>{% endfor %}
+  </div>
+  {% endif %}
+
+  <h2>사양</h2>
+  <table class="loc">
+    {% for sp in e.specs %}<tr><th>{{ sp.k }}</th><td>{{ sp.v }}</td></tr>{% endfor %}
+    <tr>
+      <th>{{ e.related_label }}</th>
+      <td>{% for r in e.related %}<a class="rel" href="/equipment/{{ r.0 }}">{{ r.1 }}</a>{% else %}없음 (보관중){% endfor %}</td>
+    </tr>
+  </table>
+
+  <h2>특징</h2>
+  <ul class="feat">
+    {% for f in e.features %}<li>{{ f }}</li>{% endfor %}
+  </ul>
+</main>
+{% endblock %}

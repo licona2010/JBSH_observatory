@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block body_class %}inner p-news{% endblock %}
+{% block title %}글쓰기 · 게시판{% endblock %}
+{% block content %}
+<main class="page bd-page">
+  <div class="bd-head"><h1>{% if edit_id > 0 %}글 수정{% else %}글쓰기{% endif %}</h1></div>
+  {% if !msg.is_empty() %}<p class="auth-msg err">{{ msg }}</p>{% endif %}
+  <form class="bd-write" method="post" action="{% if edit_id > 0 %}/board/{{ edit_id }}/edit{% else %}/board{% endif %}">
+    <div class="bd-wrow">
+      <input name="title" required maxlength="100" value="{{ title }}" placeholder="제목을 입력하세요">
+    </div>
+    {% if is_admin %}<label class="bd-pin"><input type="checkbox" name="pin" value="1"{% if cat == "공지" %} checked{% endif %}> 📌 공지로 고정 (게시판 맨 위에 표시)</label>{% endif %}
+    <textarea name="body" required rows="16" placeholder="내용을 입력하세요">{{ body }}</textarea>
+    <div class="bd-actions">
+      <a class="bd-btn" href="{% if edit_id > 0 %}/board/{{ edit_id }}{% else %}/board{% endif %}">취소</a>
+      <button type="submit" class="bd-btn dark">{% if edit_id > 0 %}수정 완료{% else %}등록{% endif %}</button>
+    </div>
+  </form>
+</main>
+{% endblock %}

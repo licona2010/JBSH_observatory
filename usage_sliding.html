@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block body_class %}inner p-usage{% endblock %}
+{% block title %}슬라이딩 돔 사용 방법 · 전북과학고등학교 천문대{% endblock %}
+{% block content %}
+<main class="page">
+  <a class="back" href="/usage">← 사용 방법</a>
+  <h1 class="eq-title">슬라이딩 돔</h1>
+
+  <ol class="steps">
+    <li>
+      슬라이딩 돔에 들어간 뒤 컨트롤 박스 옆에 있는 스위치로 전등을 켭니다.
+      <figure class="step-img"><img src="/static/img/sliding-light.jpg" alt="컨트롤 박스 옆 전등 스위치 (노란색 표시)"></figure>
+    </li>
+    <li>
+      컨트롤 박스의 스위치로 돔을 열어 관측을 시작하고, 관측이 끝나면 돔을 닫습니다.
+      <figure class="step-img"><img src="/static/img/sliding-control.jpg" alt="컨트롤 박스: 열림, 정지, 닫힘 버튼과 긴급상황시 사용하는 정지 버튼"></figure>
+    </li>
+  </ol>
+</main>
+{% endblock %}

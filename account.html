@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block body_class %}inner p-auth{% endblock %}
+{% block title %}내 계정 · 전북과학고등학교 천문대{% endblock %}
+{% block content %}
+<main class="page auth-page">
+  <h1 class="eq-title">내 계정</h1>
+  {% match me %}{% when Some with (u) %}
+    <ul class="cis-info">
+      <li>아이디 <b>{{ u.id }}</b></li>
+      <li>이름 {{ u.name }}</li>
+      <li>등급 {{ u.role_label() }}</li>
+    </ul>
+    {% if !msg.is_empty() %}<p class="auth-msg ok">{{ msg }}</p>{% endif %}
+
+    <section class="auth-card">
+      <h2 class="auth-sub">알림함 {% if !mails.is_empty() %}<span class="badge">{{ mails.len() }}</span>{% endif %}</h2>
+      {% if mails.is_empty() %}
+        <p class="auth-note">받은 알림이 없어요.</p>
+      {% else %}
+      <ul class="mail-list">
+        {% for m in mails %}
+        <li>
+          <div><p>{{ m.text }}</p><span>{{ m.when() }}</span></div>
+          <div class="mail-act">
+            {% if m.actionable && u.is_admin() %}
+            <form method="post" action="/mail" class="inline-form"><input type="hidden" name="mid" value="{{ m.id }}"><input type="hidden" name="action" value="approve"><button class="mini-btn ok">승인</button></form>
+            <form method="post" action="/mail" class="inline-form"><input type="hidden" name="mid" value="{{ m.id }}"><input type="hidden" name="action" value="reject"><button class="mini-btn danger">거절</button></form>
+            {% endif %}
+            <form method="post" action="/mail" class="inline-form"><input type="hidden" name="mid" value="{{ m.id }}"><input type="hidden" name="action" value="delete"><button class="mini-btn">지우기</button></form>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </section>
+
+    <form class="auth-card" method="post" action="/account/name">
+      <h2 class="auth-sub">이름 변경</h2>
+      <div class="auth-row">
+        <div class="cis-field"><label for="sno">기수</label><input id="sno" name="sno" required inputmode="numeric" maxlength="3" value="{{ u.sno() }}" placeholder="36"></div>
+        <div class="cis-field"><label for="sname">이름</label><input id="sname" name="sname" required maxlength="20" value="{{ u.sname() }}" placeholder="정이안"></div>
+      </div>
+      <button type="submit" class="cis-go">이름 저장</button>
+    </form>
+
+    <form class="auth-card" method="post" action="/account">
+      <h2 class="auth-sub">비밀번호 변경</h2>
+      <div class="cis-field"><label for="old">지금 비밀번호</label><input id="old" name="old" type="password" required></div>
+      <div class="cis-field"><label for="new1">새 비밀번호</label><input id="new1" name="new1" type="password" required placeholder="8자 이상"></div>
+      <div class="cis-field"><label for="new2">새 비밀번호 확인</label><input id="new2" name="new2" type="password" required></div>
+      <button type="submit" class="cis-go">변경하기</button>
+    </form>
+    <div class="auth-links">{% if u.is_admin() %}<a href="/admin">회원 관리</a> · {% endif %}<a href="/board">게시판</a> · <a href="/logout">로그아웃</a></div>
+  {% when None %}
+    <p class="auth-msg err">로그인이 필요해요.</p>
+  {% endmatch %}
+</main>
+{% endblock %}

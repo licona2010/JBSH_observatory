@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block body_class %}inner p-history{% endblock %}
+{% block title %}연혁 · 전북과학고등학교 천문대{% endblock %}
+{% block content %}
+<main class="page">
+  <h1>연혁</h1>
+  <h2>Altair 역대 부장 / 차장</h2>
+  <table>
+    <tr><th>연도</th><th>부장</th><th>차장</th></tr>
+    {% for t in altair %}<tr><td>{{ t.year }}년도</td><td>{{ t.boss }}</td><td>{{ t.vice }}</td></tr>{% endfor %}
+  </table>
+  <h2>별벗 역대 부장 / 차장</h2>
+  <table>
+    <tr><th>연도</th><th>부장</th><th>차장</th></tr>
+    {% for t in byeolbeot %}<tr><td>{{ t.year }}년도</td><td>{{ t.boss }}</td><td>{{ t.vice }}</td></tr>{% endfor %}
+  </table>
+</main>
+{% endblock %}

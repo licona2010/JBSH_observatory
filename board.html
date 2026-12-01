@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block body_class %}inner p-news{% endblock %}
+{% block title %}게시판 · 전북과학고등학교 천문대{% endblock %}
+{% block content %}
+<main class="page bd-page">
+  <div class="bd-head">
+    <h1>게시판</h1>
+    <a class="bd-btn dark" href="/board/write">✎ 글쓰기</a>
+  </div>
+
+
+  <div class="bd-table">
+    <div class="bd-row bd-th">
+      <span class="c-no">번호</span><span class="c-title">제목</span>
+      <span class="c-author">작성자</span><span class="c-time">작성일</span><span class="c-view">조회</span>
+    </div>
+    {% for p in notices %}
+    <a class="bd-row notice" href="/board/{{ p.id }}">
+      <span class="c-no"><em class="tag">📌 공지</em></span>
+      <span class="c-title"><b>{{ p.title }}</b>{% if p.ncomments > 0 %}<i class="cm">[{{ p.ncomments }}]</i>{% endif %}</span>
+      <span class="c-author">{{ p.author_name }}{% if p.admin %} <em class="tag admin-mark">관리자</em>{% endif %}</span><span class="c-time">{{ p.short_time() }}</span>
+      <span class="c-view">{{ p.views }}</span>
+    </a>
+    {% endfor %}
+    {% for p in posts %}
+    <a class="bd-row" href="/board/{{ p.id }}">
+      <span class="c-no">{{ p.id }}</span>
+      <span class="c-title">{{ p.title }}{% if p.ncomments > 0 %}<i class="cm">[{{ p.ncomments }}]</i>{% endif %}</span>
+      <span class="c-author">{{ p.author_name }}{% if p.admin %} <em class="tag admin-mark">관리자</em>{% endif %}</span><span class="c-time">{{ p.short_time() }}</span>
+      <span class="c-view">{{ p.views }}</span>
+    </a>
+    {% endfor %}
+    {% if posts.is_empty() && notices.is_empty() %}
+    <p class="bd-empty">{% if q.is_empty() %}아직 글이 없어요. 첫 글을 남겨 주세요.{% else %}"{{ q }}" 검색 결과가 없어요.{% endif %}</p>
+    {% endif %}
+  </div>
+
+  <nav class="bd-pager">
+    {% if !prev_href.is_empty() %}<a href="{{ prev_href }}">‹</a>{% endif %}
+    {% for pl in pages %}<a href="{{ pl.href }}"{% if pl.on %} class="on"{% endif %}>{{ pl.n }}</a>{% endfor %}
+    {% if !next_href.is_empty() %}<a href="{{ next_href }}">›</a>{% endif %}
+  </nav>
+
+  <form class="bd-search" method="get" action="/board">
+    <select name="field">
+      <option value="title"{% if field == "title" %} selected{% endif %}>제목</option>
+      <option value="all"{% if field == "all" %} selected{% endif %}>제목+내용</option>
+      <option value="author"{% if field == "author" %} selected{% endif %}>작성자</option>
+    </select>
+    <input name="q" value="{{ q }}" placeholder="검색어 입력">
+    <button type="submit" class="bd-btn dark">검색</button>
+  </form>
+  <p class="bd-foot">전체 {{ total }}개</p>
+</main>
+{% endblock %}

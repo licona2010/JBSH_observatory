@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block body_class %}inner p-equipment{% endblock %}
+{% block title %}장비 · 전북과학고등학교 천문대{% endblock %}
+{% block content %}
+<main class="page">
+  <h1>장비</h1>
+  {% for g in groups %}
+  <section class="eq-group">
+    <h2>{{ g.title }}</h2>
+    <ul class="eq-list">
+      {% for e in g.items %}
+      <li><a href="/equipment/{{ e.id }}">{{ e.name }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+  <section class="eq-group">
+    <h2>기타 장비</h2>
+    <ul class="eq-list">
+      <li><a href="/equipment/etc">기타 장비 모아보기 <small class="eq-count">18개</small></a></li>
+    </ul>
+  </section>
+</main>
+{% endblock %}
