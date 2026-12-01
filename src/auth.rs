@@ -142,15 +142,19 @@ pub struct User {
 
 impl User {
     pub fn is_admin(&self) -> bool { self.role == Role::Admin }
+    /// 이름 앞부분의 기수 숫자 ("36기 정이안" → "36"). 예전 "1315 정이안" 형식이면 빈 값.
     pub fn sno(&self) -> String {
         match self.name.split_once(' ') {
-            Some((a, _)) if !a.is_empty() && a.chars().all(|c| c.is_ascii_digit()) => a.to_string(),
-            _ => String::new(),
+            Some((a, _)) => match a.strip_suffix('기') {
+                Some(n) if !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()) => n.to_string(),
+                _ => String::new(),
+            },
+            None => String::new(),
         }
     }
     pub fn sname(&self) -> String {
         match self.name.split_once(' ') {
-            Some((a, b)) if !a.is_empty() && a.chars().all(|c| c.is_ascii_digit()) => b.to_string(),
+            Some((a, b)) if !a.is_empty() && a.trim_end_matches('기').chars().all(|c| c.is_ascii_digit()) => b.to_string(),
             _ => self.name.clone(),
         }
     }
@@ -194,12 +198,12 @@ fn load() -> Store {
         let salt = rand_hex();
         let hash = derive("Han!astro2010kasiNSH", &salt);
         users.push(User {
-            id: "licona2010".into(), name: "1315 정이안".into(), salt, hash,
+            id: "licona2010".into(), name: "36기 정이안".into(), salt, hash,
             role: Role::Admin, status: Status::Active, joined: now(),
         });
     }
     for u in users.iter_mut() {
-        if u.id == "licona2010" && u.name == "관리자" { u.name = "1315 정이안".into(); }
+        if u.id == "licona2010" && (u.name == "관리자" || u.name == "1315 정이안") { u.name = "36기 정이안".into(); }
     }
     let s = Store { users, sessions: HashMap::new() };
     save_users(&s.users);
@@ -322,9 +326,12 @@ pub fn change_password(id: &str, old: &str, new: &str) -> Result<(), String> {
 pub fn make_name(sno: &str, sname: &str) -> Result<String, &'static str> {
     let sno = sno.trim();
     let sname = sname.trim().replace(['\t', '\n', '\r'], " ");
-    if sno.len() != 4 || !sno.chars().all(|c| c.is_ascii_digit()) { return Err("학번은 숫자 4자리로 입력해 주세요. (예: 1315)"); }
+    let sno = sno.trim_end_matches('기').trim();
+    if sno.is_empty() || sno.len() > 3 || !sno.chars().all(|c| c.is_ascii_digit()) || sno.parse::<u32>().unwrap_or(0) == 0 {
+        return Err("기수는 숫자로 입력해 주세요. (예: 36)");
+    }
     if sname.is_empty() || sname.chars().count() > 20 { return Err("이름을 1~20자로 입력해 주세요."); }
-    Ok(format!("{} {}", sno, sname))
+    Ok(format!("{}기 {}", sno.trim_start_matches('0'), sname))
 }
 
 pub fn rename(id: &str, name: &str) -> Result<(), String> {

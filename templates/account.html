@@ -37,7 +37,7 @@
     <form class="auth-card" method="post" action="/account/name">
       <h2 class="auth-sub">이름 변경</h2>
       <div class="auth-row">
-        <div class="cis-field"><label for="sno">학번</label><input id="sno" name="sno" required inputmode="numeric" maxlength="4" value="{{ u.sno() }}" placeholder="1315"></div>
+        <div class="cis-field"><label for="sno">기수</label><input id="sno" name="sno" required inputmode="numeric" maxlength="3" value="{{ u.sno() }}" placeholder="36"></div>
         <div class="cis-field"><label for="sname">이름</label><input id="sname" name="sname" required maxlength="20" value="{{ u.sname() }}" placeholder="정이안"></div>
       </div>
       <button type="submit" class="cis-go">이름 저장</button>

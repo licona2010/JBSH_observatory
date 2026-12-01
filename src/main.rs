@@ -443,7 +443,7 @@ struct AccountPage { msg: String, me: Option<User>, mails: Vec<auth::Mail> }
 
 #[derive(Template)]
 #[template(path = "admin.html")]
-struct AdminPage { msg: String, users: Vec<User>, me: Option<User> }
+struct AdminPage { msg: String, users: Vec<User>, me: Option<User>, public: bool }
 
 fn token_of(h: &HeaderMap) -> String {
     h.get(header::COOKIE)
@@ -718,18 +718,35 @@ async fn board_comment_delete(Path(cid): Path<u64>, h: HeaderMap) -> Response {
     }
 }
 
+// ===== 공개 모드 (발표용) — public.txt 에 "1"이면 켜짐 =====
+static PUBLIC: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+fn public_mode() -> bool { PUBLIC.load(std::sync::atomic::Ordering::Relaxed) }
+fn set_public_mode(on: bool) {
+    PUBLIC.store(on, std::sync::atomic::Ordering::Relaxed);
+    let _ = std::fs::write("public.txt", if on { "1" } else { "0" });
+}
+fn load_public_mode() {
+    let on = std::fs::read_to_string("public.txt").map(|s| s.trim() == "1").unwrap_or(false);
+    PUBLIC.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
 // 로그인하지 않으면 공개 페이지 외에는 로그인 화면으로 보냅니다.
+// 공개 모드에서는 보기 페이지는 모두 열리고, 글쓰기·원격 관측·내 계정·회원 관리는 여전히 로그인이 필요해요.
 async fn gate(req: axum::extract::Request, next: axum::middleware::Next) -> Response {
+    let pub_on = public_mode();
     let ok = {
         let p = req.uri().path();
-        p == "/" || p == "/login" || p == "/signup" || p == "/logout"
+        pub_on || p == "/" || p == "/login" || p == "/signup" || p == "/logout"
             || p.starts_with("/static/") || me_of(req.headers()).is_some()
     };
-    if ok { next.run(req).await } else { Redirect::to("/login").into_response() }
+    let mut res = if ok { next.run(req).await } else { Redirect::to("/login").into_response() };
+    let ck = if pub_on { "pm=1; Path=/; SameSite=Lax" } else { "pm=0; Path=/; Max-Age=0; SameSite=Lax" };
+    if let Ok(v) = axum::http::HeaderValue::from_str(ck) { res.headers_mut().append(axum::http::header::SET_COOKIE, v); }
+    res
 }
 async fn admin_get(h: HeaderMap) -> Response {
     match me_of(&h) {
-        Some(u) if u.is_admin() => page(AdminPage { msg: String::new(), users: auth::list_users(), me: Some(u) }).into_response(),
+        Some(u) if u.is_admin() => page(AdminPage { msg: String::new(), users: auth::list_users(), me: Some(u), public: public_mode() }).into_response(),
         Some(_) => (StatusCode::FORBIDDEN, page(LoginPage { msg: "관리자만 볼 수 있는 페이지예요.".into(), me: None })).into_response(),
         None => Redirect::to("/login").into_response(),
     }
@@ -737,13 +754,18 @@ async fn admin_get(h: HeaderMap) -> Response {
 async fn admin_post(h: HeaderMap, Form(f): Form<AdminForm>) -> Response {
     let Some(u) = me_of(&h) else { return Redirect::to("/login").into_response() };
     if !u.is_admin() { return (StatusCode::FORBIDDEN, "관리자만 할 수 있어요.").into_response(); }
-    let msg = match auth::admin_action(&u, f.target.trim(), f.action.trim()) { Ok(m) => m, Err(e) => e };
-    page(AdminPage { msg, users: auth::list_users(), me: Some(u) }).into_response()
+    let msg = match f.action.trim() {
+        "public_on" => { set_public_mode(true); "공개 모드를 켰어요. 이제 로그인하지 않아도 모든 페이지를 볼 수 있어요.".to_string() }
+        "public_off" => { set_public_mode(false); "공개 모드를 껐어요. 다시 로그인해야 볼 수 있어요.".to_string() }
+        a => match auth::admin_action(&u, f.target.trim(), a) { Ok(m) => m, Err(e) => e },
+    };
+    page(AdminPage { msg, users: auth::list_users(), me: Some(u), public: public_mode() }).into_response()
 }
 
 #[tokio::main]
 async fn main() {
     auth::init();
+    load_public_mode();
     let app = Router::new()
         .route("/", get(index))
         .route("/about", get(about))

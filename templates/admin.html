@@ -6,6 +6,16 @@
   <a class="back" href="/account">← 내 계정</a>
   <h1 class="eq-title">회원 관리</h1>
   <p class="auth-note">가입 신청 승인과 관리자 임명은 관리자만 할 수 있어요.</p>
+  <div class="pub-box">
+    <div>
+      <b>공개 모드 (발표용)</b> <span class="tag{% if public %} admin{% endif %}">{% if public %}켜짐{% else %}꺼짐{% endif %}</span>
+      <p class="auth-note">켜면 로그인하지 않아도 소개·연혁·장비·관측 정보·사용 방법·게시판을 볼 수 있어요. 글쓰기, 원격 관측 신청, 내 계정, 회원 관리는 계속 로그인이 필요해요.</p>
+    </div>
+    <form method="post" action="/admin"><input type="hidden" name="target" value="">
+      {% if public %}<input type="hidden" name="action" value="public_off"><button class="danger">공개 모드 끄기</button>
+      {% else %}<input type="hidden" name="action" value="public_on"><button class="primary">공개 모드 켜기</button>{% endif %}
+    </form>
+  </div>
   {% if !msg.is_empty() %}<p class="auth-msg ok">{{ msg }}</p>{% endif %}
   <div class="tablewrap">
   <table class="utable">

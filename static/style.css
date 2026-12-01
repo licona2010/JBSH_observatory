@@ -211,7 +211,8 @@ nav a{font-weight:500}
 .acts button.danger{border-color:#d8b4b4;color:#9a2a2a}
 
 /* 0.2.1: 로그인 상태별 표시 · 알림함 · 게시판 */
-html.guest .only-member{display:none!important}
+html.guest:not(.pub) .only-member{display:none!important}
+html.guest .only-li{display:none!important}
 html:not(.guest) .only-guest{display:none!important}
 .auth-row{display:grid;grid-template-columns:110px 1fr;gap:12px}
 .badge{display:inline-block;min-width:22px;padding:2px 8px;border-radius:999px;background:#1a56a8;color:#fff;font-size:12px;text-align:center;margin-left:6px;vertical-align:middle}
@@ -421,3 +422,13 @@ img{max-width:100%;height:auto}
   header nav a.m-top{font-weight:600}
   header nav a.m-top + a:not(.m-top){border-top:1px solid #000}
 }
+
+/* ===== 1.0.2: 공개 모드 ===== */
+.pub-box{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 20px;margin:0 0 24px;border:1px solid #000;border-radius:var(--r-media)}
+.pub-box .auth-note{margin:6px 0 0}
+
+/* ===== 1.0.3: 회원 처리 버튼 — 검정 바탕 흰 글씨 ===== */
+.acts button,.acts button.primary{background:#000;color:#fff;border:1px solid #000;border-radius:999px;padding:7px 14px;font-weight:500}
+.acts button:hover,.acts button.primary:hover{background:#333;border-color:#333;color:#fff}
+.acts button.danger{background:#fff;color:#c62828;border-color:#c62828}
+.acts button.danger:hover{background:#c62828;color:#fff}
