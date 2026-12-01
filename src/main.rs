@@ -11,7 +11,7 @@ use axum::{
 };
 use auth::User;
 use serde::Deserialize;
-use std::{fs::OpenOptions, io::Write};
+
 use tower_http::services::ServeDir;
 
 // ---------- 데이터 (여기만 고치면 내용이 바뀝니다) ----------
@@ -284,7 +284,40 @@ struct EquipmentDetail {
 #[derive(Template)]
 #[template(path = "remote.html")]
 struct Remote {
-    sent: bool,
+    scopes: Vec<&'static str>,
+    active: Vec<Session>,
+    past: Vec<Session>,
+    msg: String,
+    me_id: String,
+    is_admin: bool,
+    now: String,
+}
+
+// ===== 원격 관측: 망원경 사용 기록 (remote.txt) =====
+const SCOPES: [&str; 5] = ["PlaneWave CDK12.5", "TAKAHASHI TOA-150B", "Lunt 152mm", "메타스페이스 뉴턴", "PlaneWave CDK17"];
+#[derive(Clone)]
+struct Session { id: u64, scope: String, user: String, user_name: String, start: String, end: String }
+fn rm_load() -> Vec<Session> {
+    std::fs::read_to_string("remote.txt").unwrap_or_default().lines().filter_map(|l| {
+        let p: Vec<&str> = l.split('\t').collect();
+        if p.len() < 6 { return None; }
+        Some(Session { id: p[0].parse().ok()?, scope: p[1].into(), user: p[2].into(), user_name: p[3].into(), start: p[4].into(), end: p[5].into() })
+    }).collect()
+}
+fn rm_save(v: &[Session]) {
+    let t: String = v.iter().map(|x| format!("{}\t{}\t{}\t{}\t{}\t{}\n", x.id, x.scope, x.user, x.user_name, x.start, x.end)).collect();
+    let _ = std::fs::write("remote.txt", t);
+}
+fn rm_lock() -> &'static std::sync::Mutex<()> {
+    static L: std::sync::OnceLock<std::sync::Mutex<()>> = std::sync::OnceLock::new();
+    L.get_or_init(|| std::sync::Mutex::new(()))
+}
+fn now_min() -> String { let t = auth::fmt_time(auth::now_secs()); t.chars().take(16).collect() }
+fn remote_page(u: &auth::User, msg: String) -> Html<String> {
+    let all = rm_load();
+    let active: Vec<Session> = all.iter().filter(|x| x.end.is_empty()).cloned().collect();
+    let past: Vec<Session> = all.iter().rev().filter(|x| !x.end.is_empty()).take(20).cloned().collect();
+    page(Remote { scopes: SCOPES.to_vec(), active, past, msg, me_id: u.id.clone(), is_admin: u.is_admin(), now: now_min().replace(' ', "T") })
 }
 
 #[derive(Template)]
@@ -314,32 +347,41 @@ async fn equipment_detail(Path(id): Path<String>) -> Result<Html<String>, Status
         None => Err(StatusCode::NOT_FOUND),
     }
 }
-async fn remote() -> Html<String> { page(Remote { sent: false }) }
+async fn remote(h: HeaderMap) -> Response {
+    let Some(u) = me_of(&h) else { return Redirect::to("/login").into_response() };
+    remote_page(&u, String::new()).into_response()
+}
 async fn news() -> Html<String> { page(NewsPage { items: NEWS }) }
 
 #[derive(Deserialize)]
-struct RemoteForm {
-    name: String,
-    student_id: String,
-    target: String,
-    date: String,
-    memo: String,
-}
+struct RemoteForm { scope: String, start: String }
 
-fn clean(s: &str) -> String {
-    s.replace(['\n', '\r', ','], " ")
-}
-
-// 신청 내용을 requests.csv 에 한 줄씩 저장합니다.
-async fn remote_submit(Form(f): Form<RemoteForm>) -> Html<String> {
-    if let Ok(mut file) = OpenOptions::new().create(true).append(true).open("requests.csv") {
-        let _ = writeln!(
-            file,
-            "{},{},{},{},{}",
-            clean(&f.student_id), clean(&f.name), clean(&f.target), clean(&f.date), clean(&f.memo)
-        );
+async fn remote_submit(h: HeaderMap, Form(f): Form<RemoteForm>) -> Response {
+    let Some(u) = me_of(&h) else { return Redirect::to("/login").into_response() };
+    let scope = f.scope.trim().to_string();
+    let start = f.start.trim().replace('T', " ").chars().take(16).collect::<String>();
+    if !SCOPES.contains(&scope.as_str()) { return remote_page(&u, "망원경을 골라 주세요.".into()).into_response(); }
+    if start.len() != 16 || start.contains('\t') { return remote_page(&u, "사용 시작 시간을 입력해 주세요.".into()).into_response(); }
+    let _g = rm_lock().lock();
+    let mut all = rm_load();
+    if let Some(x) = all.iter().find(|x| x.end.is_empty() && x.scope == scope) {
+        let m = format!("{}은(는) 지금 {}님이 사용 중이에요.", scope, x.user_name);
+        return remote_page(&u, m).into_response();
     }
-    page(Remote { sent: true })
+    let id = all.iter().map(|x| x.id).max().unwrap_or(0) + 1;
+    all.push(Session { id, scope, user: u.id.clone(), user_name: u.name.replace('\t', " "), start, end: String::new() });
+    rm_save(&all);
+    Redirect::to("/remote").into_response()
+}
+
+async fn remote_end(Path(id): Path<u64>, h: HeaderMap) -> Response {
+    let Some(u) = me_of(&h) else { return Redirect::to("/login").into_response() };
+    let _g = rm_lock().lock();
+    let mut all = rm_load();
+    if let Some(x) = all.iter_mut().find(|x| x.id == id && x.end.is_empty()) {
+        if x.user == u.id || u.is_admin() { x.end = now_min(); rm_save(&all); }
+    }
+    Redirect::to("/remote").into_response()
 }
 
 
@@ -671,6 +713,7 @@ async fn main() {
         .route("/info", get(info))
         .route("/info/caniscope", get(info_caniscope))
         .route("/remote", get(remote).post(remote_submit))
+        .route("/remote/:id/end", axum::routing::post(remote_end))
         .route("/news", get(|| async { Redirect::to("/board") }))
         .route("/board", get(board_list).post(board_write))
         .route("/board/write", get(board_write_get))

@@ -335,3 +335,40 @@ a.bd-row:hover{background:#f7f8fa}
 .bd-pin{display:flex;align-items:center;gap:8px;margin:4px 0 10px;font-size:14px;color:#333;cursor:pointer}
 .bd-pin input{width:auto;margin:0}
 .bd-wrow{grid-template-columns:1fr}
+
+/* ===== 0.2.6: 원격 관측 ===== */
+.rm-form select{width:100%;max-width:100%;padding:10px;border:1px solid #d5d8de;border-radius:8px;font:inherit;margin-top:6px}
+.rm-h{font-size:18px;margin:32px 0 10px}
+.rm-empty{color:#888;font-size:14px}
+.rm-list{list-style:none;padding:0;margin:0}
+.rm-list li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border:1px solid #eceef1;border-radius:8px;margin-bottom:8px;font-size:14px;color:#555}
+.rm-list li.on{border-color:#1f2329;color:#222;background:#f6f8fb}
+.rm-list li span{min-width:0;overflow-wrap:anywhere}
+.rm-list form{margin:0}
+.rm-end{padding:7px 14px;font-size:13px;width:auto}
+
+/* ===== 0.3.1: 모든 페이지 가운데 정렬 ===== */
+body.inner>main.page,main.page{align-self:center;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+.page.rm-page{max-width:640px}
+.page form{margin-left:auto;margin-right:auto}
+.rm-form{display:grid;gap:14px;width:100%;max-width:100%}
+.rm-form label{display:grid;gap:6px}
+.rm-form input,.rm-form select{width:100%;box-sizing:border-box}
+
+/* ===== 0.3.4: 적도좌표 입력 깨짐 수정 ===== */
+#cis-coord-row:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#cis-coord-row .cis-maghalf{max-width:200px}
+#cis-coord-row .cis-sex{display:grid;align-items:center;gap:8px;width:100%}
+#cis-coord-row .cis-field:nth-child(1) .cis-sex{grid-template-columns:repeat(3,minmax(0,1fr) auto)}
+#cis-coord-row .cis-field:nth-child(2) .cis-sex{grid-template-columns:72px repeat(3,minmax(0,1fr) auto)}
+#cis-coord-row .cis-sex input,#cis-coord-row .cis-sex select{width:100%;min-width:0;max-width:none;margin:0;box-sizing:border-box;text-align:center;position:static}
+#cis-coord-row .cis-sex span{color:#888;font-size:14px;padding:0 2px}
+
+/* ===== 0.4.1: 기타 장비 ===== */
+.etc-sub{font-size:15px;font-weight:600;color:#555;margin:32px 0 14px;padding-bottom:8px;border-bottom:1px solid #000}
+.etc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px}
+.etc-card{margin:0;border:1px solid var(--line);background:#fff;overflow:hidden}
+.etc-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#f3f3f3}
+.etc-card figcaption{padding:12px 14px;display:grid;gap:4px}
+.etc-card strong{font-size:15px;font-weight:600}
+.etc-card span{font-size:13px;color:#666;line-height:1.55}

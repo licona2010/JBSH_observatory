@@ -1,6 +1,6 @@
 [package]
-name = "jbsci-observatory"
-version = "0.2.5"
+name = "jbsh-observatory"
+version = "0.4.1"
 edition = "2021"
 
 [dependencies]
