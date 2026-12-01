@@ -733,11 +733,17 @@ async fn main() {
         .nest_service("/static", ServeDir::new("static"))
         .layer(axum::middleware::from_fn(gate));
 
-    // 기본값 0.0.0.0:3000 → 같은 네트워크의 다른 컴퓨터도 접속 가능
-    // 내 컴퓨터만 쓰려면 환경변수 BIND=127.0.0.1:3000
-    let addr = std::env::var("BIND").unwrap_or_else(|_| "0.0.0.0:3000".to_string());
-    let listener = tokio::net::TcpListener::bind(&addr).await.unwrap();
+       // Render가 제공하는 PORT 환경변수 사용
+    let port = std::env::var("PORT")
+        .unwrap_or_else(|_| "3000".to_string());
+
+    let addr = format!("0.0.0.0:{}", port);
+
+    let listener = tokio::net::TcpListener::bind(&addr)
+        .await
+        .expect("서버 포트 바인딩 실패");
+
     println!("서버 실행 중: {addr}");
-    println!("내 컴퓨터: http://127.0.0.1:3000");
+
     axum::serve(listener, app).await.unwrap();
 }
